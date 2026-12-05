@@ -34,6 +34,8 @@ export interface Tool {
   /** Sends data to a remote API (hidden when DISABLE_ONLINE_TOOLS is set) */
   online: boolean
   dependencies?: Dependency[]
+  /** Files the tool opens, in `<input accept>` syntax (`*` = any file); the home page's file drop offers it for them */
+  accepts?: string
   /** Shown before the tool loads; the user must click through */
   notice?: string
 }

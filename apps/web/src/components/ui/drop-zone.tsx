@@ -1,5 +1,5 @@
 import { Upload } from 'lucide-react'
-import { type ReactNode, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 
 interface DropZoneProps {
@@ -13,10 +13,38 @@ interface DropZoneProps {
   hint?: ReactNode
 }
 
+/** Whether `file` matches an `<input accept>` list: `.ext`, `type/*`, an exact MIME type, or `*` for any file */
+export function matchesAccept(file: File, accept: string) {
+  const name = file.name.toLowerCase()
+  return accept.split(',').some((a) => {
+    const t = a.trim().toLowerCase()
+    if (t === '*') return true
+    if (t.startsWith('.')) return name.endsWith(t)
+    if (t.endsWith('/*')) return file.type.startsWith(t.slice(0, -1))
+    return t !== '' && file.type === t
+  })
+}
+
+// Files handed to the tool at `path`; its DropZone opens them when it mounts
+let pending: { path: string; files: File[] } | null = null
+
+/** Open `files` in the tool at `path` (the home page's file drop): its DropZone takes them on mount. */
+export function handOffFiles(path: string, files: File[]) {
+  pending = { path, files }
+}
+
 /** Keyboard-accessible file drop target (also opens the file picker on click / Enter / Space). */
 export function DropZone({ onFiles, accept, multiple, disabled, className, children, hint }: DropZoneProps) {
   const input = useRef<HTMLInputElement>(null)
   const [over, setOver] = useState(false)
+
+  // Files handed off from another page: the first enabled DropZone on their tool's page opens them
+  useEffect(() => {
+    if (disabled || !pending || pending.path !== location.pathname) return
+    const { files } = pending
+    pending = null
+    onFiles(multiple ? files : files.slice(0, 1))
+  })
 
   return (
     <label

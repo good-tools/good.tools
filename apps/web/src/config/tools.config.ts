@@ -312,6 +312,7 @@ export const tools: Tool[] = [
       'file command',
     ],
     component: lazy(() => import('@/tools/FileIdentifier')),
+    accepts: '*',
     online: false,
     dependencies: [
       { name: 'Magika (Apache-2.0)', url: 'https://github.com/google/magika' },
@@ -346,6 +347,7 @@ export const tools: Tool[] = [
       'hidden data',
     ],
     component: lazy(() => import('@/tools/MetadataStripper')),
+    accepts: '.jpg,.jpeg,.png,.webp,.heic,.heif,.tif,.tiff,.pdf,.docx,.xlsx,.pptx,image/*,application/pdf',
     online: false,
     dependencies: [
       { name: 'ExifTool', url: 'https://exiftool.org' },
@@ -437,6 +439,7 @@ export const tools: Tool[] = [
       'convert',
     ],
     component: lazy(() => import('@/tools/StepViewer')),
+    accepts: '.step,.stp,.iges,.igs,.brep',
     online: false,
     dependencies: [
       { name: 'occt-import-js (LGPL-2.1)', url: 'https://github.com/kovacsv/occt-import-js' },
@@ -454,6 +457,7 @@ export const tools: Tool[] = [
     categories: [CATEGORIES['3D']],
     searchTags: ['stl', 'mesh', 'repair', '3d', 'print', 'fix', 'holes', 'normals', 'manifold', 'cad'],
     component: lazy(() => import('@/tools/STLRepair')),
+    accepts: '.stl',
     online: false,
     dependencies: [
       {
@@ -854,6 +858,7 @@ export const tools: Tool[] = [
       'photo',
     ],
     component: lazy(() => import('@/tools/ImageConverter')),
+    accepts: 'image/*,.heic,.heif',
     online: false,
     dependencies: [
       {
@@ -883,6 +888,7 @@ export const tools: Tool[] = [
       'kb',
     ],
     component: lazy(() => import('@/tools/ImagePresets').then((m) => ({ default: m.CompressImage }))),
+    accepts: 'image/jpeg,image/png,image/webp,image/avif,.jpg,.jpeg,.png,.webp,.avif',
     online: false,
     dependencies: [{ name: 'wasm-vips', url: 'https://www.npmjs.com/package/wasm-vips' }],
   },
@@ -894,6 +900,7 @@ export const tools: Tool[] = [
     categories: [CATEGORIES.IMAGE],
     searchTags: ['resize', 'image', 'photo', 'scale', 'dimensions', 'pixels', 'width', 'height', 'shrink', 'enlarge'],
     component: lazy(() => import('@/tools/ImagePresets').then((m) => ({ default: m.ResizeImage }))),
+    accepts: 'image/*,.heic,.heif',
     online: false,
     dependencies: [{ name: 'wasm-vips', url: 'https://www.npmjs.com/package/wasm-vips' }],
   },
@@ -905,6 +912,7 @@ export const tools: Tool[] = [
     categories: [CATEGORIES.IMAGE],
     searchTags: ['heic', 'heif', 'jpg', 'jpeg', 'iphone', 'ios', 'photo', 'convert', 'apple'],
     component: lazy(() => import('@/tools/ImagePresets').then((m) => ({ default: m.HeicToJpg }))),
+    accepts: 'image/heic,image/heif,.heic,.heif',
     online: false,
     dependencies: [
       { name: 'libheif-js (LGPL-3.0)', url: 'https://github.com/catdad-experiments/libheif-js' },
@@ -919,6 +927,7 @@ export const tools: Tool[] = [
     categories: [CATEGORIES.IMAGE],
     searchTags: ['webp', 'png', 'convert', 'image', 'transparent'],
     component: lazy(() => import('@/tools/ImagePresets').then((m) => ({ default: m.WebpToPng }))),
+    accepts: 'image/webp,.webp',
     online: false,
     dependencies: [{ name: 'wasm-vips', url: 'https://www.npmjs.com/package/wasm-vips' }],
   },
@@ -930,6 +939,7 @@ export const tools: Tool[] = [
     categories: [CATEGORIES.IMAGE, CATEGORIES.TEXT],
     searchTags: ['ocr', 'image', 'text', 'screenshot', 'extract', 'copy', 'scan', 'photo', 'recognize', 'tesseract'],
     component: lazy(() => import('@/tools/ImageToText')),
+    accepts: 'image/png,image/jpeg,image/webp,image/gif,image/bmp,.png,.jpg,.jpeg,.webp,.gif,.bmp',
     online: false,
     dependencies: [{ name: 'tesseract.js', url: 'https://github.com/naptha/tesseract.js' }],
   },
@@ -958,6 +968,7 @@ export const tools: Tool[] = [
       'extract audio',
     ],
     component: lazy(() => import('@/tools/MediaConverter')),
+    accepts: 'video/*,audio/*,.mkv,.mov,.avi,.flv',
     online: false,
     dependencies: [
       { name: 'ffmpeg.wasm', url: 'https://github.com/ffmpegwasm/ffmpeg.wasm' },
@@ -990,6 +1001,7 @@ export const tools: Tool[] = [
       'mask',
     ],
     component: lazy(() => import('@/tools/RemoveBackground')),
+    accepts: 'image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp',
     online: false,
     dependencies: [
       { name: 'onnxruntime-web', url: 'https://www.npmjs.com/package/onnxruntime-web' },
@@ -1007,6 +1019,7 @@ export const tools: Tool[] = [
     categories: [CATEGORIES.PDF, CATEGORIES.IMAGE],
     searchTags: ['image', 'jpg', 'jpeg', 'png', 'pdf', 'convert', 'scan', 'id card', 'cnic', 'photo', 'combine'],
     component: lazy(() => import('@/tools/ImagesToPdf')),
+    accepts: 'image/*',
     online: false,
     dependencies: [{ name: '@cantoo/pdf-lib', url: 'https://www.npmjs.com/package/@cantoo/pdf-lib' }],
   },
@@ -1018,6 +1031,7 @@ export const tools: Tool[] = [
     categories: [CATEGORIES.PDF],
     searchTags: ['pdf', 'merge', 'combine', 'join', 'append', 'order'],
     component: lazy(() => import('@/tools/MergePdf')),
+    accepts: 'application/pdf,.pdf',
     online: false,
     dependencies: [{ name: '@cantoo/pdf-lib', url: 'https://www.npmjs.com/package/@cantoo/pdf-lib' }],
   },
@@ -1041,6 +1055,7 @@ export const tools: Tool[] = [
       'range',
     ],
     component: lazy(() => import('@/tools/OrganizePdf')),
+    accepts: 'application/pdf,.pdf',
     online: false,
     dependencies: [
       { name: '@cantoo/pdf-lib', url: 'https://www.npmjs.com/package/@cantoo/pdf-lib' },
@@ -1055,6 +1070,7 @@ export const tools: Tool[] = [
     categories: [CATEGORIES.PDF],
     searchTags: ['pdf', 'split', 'extract', 'pages', 'range', 'separate', 'cut'],
     component: lazy(() => import('@/tools/OrganizePdf')),
+    accepts: 'application/pdf,.pdf',
     online: false,
     dependencies: [
       { name: '@cantoo/pdf-lib', url: 'https://www.npmjs.com/package/@cantoo/pdf-lib' },
@@ -1069,6 +1085,7 @@ export const tools: Tool[] = [
     categories: [CATEGORIES.PDF],
     searchTags: ['pdf', 'rotate', 'turn', 'orientation', 'landscape', 'portrait', 'pages'],
     component: lazy(() => import('@/tools/OrganizePdf')),
+    accepts: 'application/pdf,.pdf',
     online: false,
     dependencies: [
       { name: '@cantoo/pdf-lib', url: 'https://www.npmjs.com/package/@cantoo/pdf-lib' },
@@ -1098,6 +1115,7 @@ export const tools: Tool[] = [
       'zip',
     ],
     component: lazy(() => import('@/tools/PdfToImages')),
+    accepts: 'application/pdf,.pdf',
     online: false,
     dependencies: [
       { name: 'pdf.js', url: 'https://mozilla.github.io/pdf.js/' },
@@ -1112,6 +1130,7 @@ export const tools: Tool[] = [
     categories: [CATEGORIES.PDF],
     searchTags: ['sign pdf', 'esign', 'signature', 'sign', 'pdf', 'e-signature', 'initials', 'date', 'fill'],
     component: lazy(() => import('@/tools/SignPdf')),
+    accepts: 'application/pdf,.pdf',
     online: false,
     dependencies: [
       { name: '@cantoo/pdf-lib', url: 'https://www.npmjs.com/package/@cantoo/pdf-lib' },
@@ -1136,6 +1155,7 @@ export const tools: Tool[] = [
       'stamp',
     ],
     component: lazy(() => import('@/tools/EditPdf')),
+    accepts: 'application/pdf,.pdf',
     online: false,
     dependencies: [
       { name: '@cantoo/pdf-lib', url: 'https://www.npmjs.com/package/@cantoo/pdf-lib' },
@@ -1150,6 +1170,7 @@ export const tools: Tool[] = [
     categories: [CATEGORIES.PDF],
     searchTags: ['pdf', 'text', 'extract', 'txt', 'copy', 'convert', 'ocr', 'scan', 'tesseract'],
     component: lazy(() => import('@/tools/PdfToText')),
+    accepts: 'application/pdf,.pdf',
     online: false,
     dependencies: [
       { name: 'pdf.js', url: 'https://mozilla.github.io/pdf.js/' },
@@ -1176,6 +1197,7 @@ export const tools: Tool[] = [
       'scan',
     ],
     component: lazy(() => import('@/tools/PdfToWord')),
+    accepts: 'application/pdf,.pdf',
     online: false,
     dependencies: [
       { name: 'pdf.js', url: 'https://mozilla.github.io/pdf.js/' },
@@ -1191,6 +1213,7 @@ export const tools: Tool[] = [
     categories: [CATEGORIES.PDF, CATEGORIES.SECURITY],
     searchTags: ['pdf', 'password', 'protect', 'encrypt', 'unlock', 'decrypt', 'remove', 'restrictions', 'aes'],
     component: lazy(() => import('@/tools/PdfPassword')),
+    accepts: 'application/pdf,.pdf',
     online: false,
     dependencies: [{ name: 'qpdf', url: 'https://qpdf.sourceforge.io' }],
   },
@@ -1216,6 +1239,7 @@ export const tools: Tool[] = [
       'data',
     ],
     component: lazy(() => import('@/tools/SqlQuery')),
+    accepts: '.csv,.tsv,.parquet,.db,.sqlite,.sqlite3,.ndjson,.jsonl',
     online: false,
     dependencies: [
       { name: 'DuckDB-Wasm', url: 'https://github.com/duckdb/duckdb-wasm' },
@@ -1247,6 +1271,7 @@ export const tools: Tool[] = [
       'voice',
     ],
     component: lazy(() => import('@/tools/SpeechToText')),
+    accepts: 'audio/*,video/*',
     online: false,
     dependencies: [
       { name: 'Transformers.js', url: 'https://github.com/huggingface/transformers.js' },
@@ -1274,6 +1299,7 @@ export const tools: Tool[] = [
       'document',
     ],
     component: lazy(() => import('@/tools/WordToPdf')),
+    accepts: '.docx,.docm,.dotx,.dotm',
     online: false,
     dependencies: [{ name: 'docx-preview', url: 'https://github.com/VolodymyrBaydalka/docxjs' }],
   },
@@ -1285,6 +1311,7 @@ export const tools: Tool[] = [
     categories: [CATEGORIES.PDF],
     searchTags: ['pdf', 'compress', 'reduce', 'shrink', 'smaller', 'size', 'optimize', 'images', 'jpeg'],
     component: lazy(() => import('@/tools/CompressPdf')),
+    accepts: 'application/pdf,.pdf',
     online: false,
     dependencies: [
       { name: '@cantoo/pdf-lib', url: 'https://www.npmjs.com/package/@cantoo/pdf-lib' },

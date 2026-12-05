@@ -1,9 +1,11 @@
 import { Cloud, HardDrive, Info } from 'lucide-react'
 import { Suspense } from 'react'
+import { Link } from 'react-router'
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
+import { availableTools } from '@/config/tools.config'
 import { useToolState } from '@/hooks/useToolState'
 import { toolMeta } from '@/lib/seo'
 import type { Tool } from '@/types/tool.types'
@@ -13,6 +15,7 @@ export default function WrappedTool({ tool }: { tool: Tool }) {
   const Icon = tool.icon
   const builtWith = tool.dependencies?.map((d) => d.name).join(', ')
   const meta = toolMeta(tool)
+  const related = availableTools.filter((t) => t !== tool && t.categories[0] === tool.categories[0]).slice(0, 8)
 
   return (
     <div className='flex min-h-full flex-col'>
@@ -81,6 +84,17 @@ export default function WrappedTool({ tool }: { tool: Tool }) {
           </ErrorBoundary>
         )}
       </div>
+
+      {related.length > 0 && (
+        <nav aria-label='Related tools' className='flex flex-wrap gap-x-3 gap-y-1 border-t px-3 py-2 text-xs'>
+          <span className='text-muted-foreground'>{tool.categories[0]}</span>
+          {related.map((t) => (
+            <Link key={t.path} to={t.path} className='text-muted-foreground hover:text-foreground'>
+              {t.title}
+            </Link>
+          ))}
+        </nav>
+      )}
     </div>
   )
 }
