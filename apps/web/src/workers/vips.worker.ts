@@ -10,6 +10,8 @@ export interface ConvertOptions {
   resize?: { width: number; height: number }
   /** Keep EXIF/XMP/IPTC (camera, GPS…); by default only the colour profile is kept */
   keepMetadata?: boolean
+  /** PNG only: quantise to at most 256 colours (lossy, much smaller), at `quality` */
+  palette?: boolean
 }
 
 export interface ImageInfo {
@@ -60,28 +62,60 @@ function initVips(): Promise<typeof Vips> {
 }
 
 /**
- * Opens an image, upright. Formats this vips build can't read (AVIF without the HEIF module,
- * HEIC in Safari…) are decoded by the browser and returned as PNG in `decoded`.
+ * Decodes HEIC/HEIF (iPhone photos) with libheif, which includes an HEVC decoder that this vips build
+ * and most browsers lack. Loaded (~2 MB) only when a file needs it. Rotation and mirroring are applied.
+ */
+let libheifPromise: ReturnType<typeof import('libheif-js/libheif-wasm/libheif-bundle.mjs').default> | null = null
+
+async function decodeHeif(buffer: ArrayBuffer): Promise<ImageData> {
+  reply({ type: 'status', status: 'Loading HEIC decoder...' })
+  libheifPromise ??= import('libheif-js/libheif-wasm/libheif-bundle.mjs').then((m) => m.default())
+  const libheif = await libheifPromise
+  // The primary image comes first; the rest (thumbnails, depth maps) are only freed
+  const images = new libheif.HeifDecoder().decode(new Uint8Array(buffer))
+  const image = images[0]
+  if (!image) throw new Error('No image found in this HEIC file')
+  try {
+    const data = new ImageData(image.get_width(), image.get_height())
+    await new Promise((resolve, reject) =>
+      image.display(data, (d: ImageData | null) => (d ? resolve(d) : reject(new Error('This HEIC file is damaged')))),
+    )
+    return data
+  } finally {
+    for (const i of images) i.free()
+  }
+}
+
+/** ISO-BMFF container (HEIC, HEIF, AVIF): 'ftyp' at byte 4 */
+const isBmff = (buffer: ArrayBuffer) =>
+  buffer.byteLength > 12 && new TextDecoder().decode(new Uint8Array(buffer, 4, 4)) === 'ftyp'
+
+/**
+ * Opens an image, upright. Formats this vips build can't read (AVIF without the HEIF module, HEIC…)
+ * are decoded by the browser, or by libheif for HEIC, and returned as PNG in `decoded`.
  */
 async function open(vips: typeof Vips, buffer: ArrayBuffer): Promise<{ image: Vips.Image; decoded?: ArrayBuffer }> {
   let raw: Vips.Image
   try {
     raw = vips.Image.newFromBuffer(new Uint8Array(buffer))
   } catch {
-    let bitmap: ImageBitmap
+    let pixels: ImageBitmap | ImageData
     try {
-      bitmap = await createImageBitmap(new Blob([buffer])) // applies EXIF orientation itself
+      pixels = await createImageBitmap(new Blob([buffer])) // applies EXIF orientation itself
     } catch {
-      throw new Error("This image format isn't supported, or the file is damaged")
+      if (!isBmff(buffer)) throw new Error("This image format isn't supported, or the file is damaged")
+      pixels = await decodeHeif(buffer)
     }
-    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
+    const canvas = new OffscreenCanvas(pixels.width, pixels.height)
     const ctx = canvas.getContext('2d')
     if (!ctx) {
-      bitmap.close()
+      if (pixels instanceof ImageBitmap) pixels.close()
       throw new Error("This browser can't decode this image format")
     }
-    ctx.drawImage(bitmap, 0, 0)
-    bitmap.close()
+    if (pixels instanceof ImageBitmap) {
+      ctx.drawImage(pixels, 0, 0)
+      pixels.close()
+    } else ctx.putImageData(pixels, 0, 0)
     const decoded = await (await canvas.convertToBlob({ type: 'image/png' })).arrayBuffer()
     return { image: vips.Image.newFromBuffer(new Uint8Array(decoded)), decoded }
   }
@@ -114,7 +148,7 @@ async function convert(vips: typeof Vips, buffer: ArrayBuffer, format: OutputFor
     if (format === 'jpeg') return image.jpegsaveBuffer({ Q, keep })
     if (format === 'webp') return image.webpsaveBuffer({ Q, keep })
     if (format === 'avif') return image.heifsaveBuffer({ Q, compression: 'av1', keep })
-    return image.pngsaveBuffer({ keep })
+    return image.pngsaveBuffer(options.palette ? { keep, palette: true, Q } : { keep })
   } finally {
     // vips images live on the wasm heap; free them or every conversion leaks
     for (const img of images) img.delete()

@@ -40,3 +40,15 @@ declare module 'occt-import-js' {
     ReadFile(format: 'step' | 'iges' | 'brep', content: Uint8Array, params: object | null): unknown
   }>
 }
+
+/** libheif with its wasm inlined (HEIC decoding in src/workers/vips.worker.ts); only the parts used */
+declare module 'libheif-js/libheif-wasm/libheif-bundle.mjs' {
+  interface HeifImage {
+    get_width(): number
+    get_height(): number
+    /** Fills `target.data` with RGBA pixels, then calls back with it (or null on error) */
+    display(target: ImageData, callback: (data: ImageData | null) => void): void
+    free(): void
+  }
+  export default function libheif(): Promise<{ HeifDecoder: new () => { decode(data: Uint8Array): HeifImage[] } }>
+}

@@ -20,6 +20,28 @@ import {
 
 type ResizeMode = 'none' | 'percentage' | 'width' | 'height' | 'dimensions'
 
+/** Starting settings for a task page built on this tool (see ImagePresets.tsx) */
+export interface ImagePreset {
+  /** Namespaces the tool's session state, so each page keeps its own file and settings */
+  id: string
+  /** Output format; 'same' keeps the input's format when it can be written */
+  format?: OutputFormat | 'same'
+  quality?: number
+  resizeMode?: ResizeMode
+  percentage?: number
+  /** PNG output quantised to a palette */
+  palette?: boolean
+  /** Drop zone hint */
+  hint?: string
+}
+
+const WRITABLE: Record<string, OutputFormat> = {
+  'image/jpeg': 'jpeg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/avif': 'avif',
+}
+
 interface Source {
   name: string
   buffer: ArrayBuffer
@@ -202,23 +224,28 @@ function Compare({ before, after, afterLabel }: { before?: string; after?: strin
 const selectClass = cn(fieldClass, 'h-7 w-auto py-0 pr-8 text-xs')
 const inlineLabel = 'flex items-center gap-1.5 text-xs text-muted-foreground'
 
-function ImageConverter() {
-  const [source, setSource] = useToolState<Source | null>('image:source', null)
-  const [info, setInfo] = useToolState<ImageInfo | null>('image:info', null)
-  const [result, setResult] = useToolState<Result | null>('image:result', null)
+function ImageConverter({ preset }: { preset?: ImagePreset }) {
+  const ns = preset?.id ?? 'image'
+  const [source, setSource] = useToolState<Source | null>(`${ns}:source`, null)
+  const [info, setInfo] = useToolState<ImageInfo | null>(`${ns}:info`, null)
+  const [result, setResult] = useToolState<Result | null>(`${ns}:result`, null)
 
   const [ready, setReady] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [status, setStatus] = useState('Initializing...')
 
-  const [format, setFormat] = useToolState<OutputFormat>('image:format', 'webp')
-  const [quality, setQuality] = useToolState('image:quality', 80)
-  const [resizeMode, setResizeMode] = useToolState<ResizeMode>('image:resizeMode', 'none')
-  const [percentage, setPercentage] = useToolState('image:percentage', 50)
-  const [width, setWidth] = useToolState<number | ''>('image:width', '')
-  const [height, setHeight] = useToolState<number | ''>('image:height', '')
-  const [keepMetadata, setKeepMetadata] = useToolState('image:keepMetadata', false)
+  const [format, setFormat] = useToolState<OutputFormat>(
+    `${ns}:format`,
+    preset?.format === 'same' ? 'webp' : (preset?.format ?? 'webp'),
+  )
+  const [quality, setQuality] = useToolState(`${ns}:quality`, preset?.quality ?? 80)
+  const [resizeMode, setResizeMode] = useToolState<ResizeMode>(`${ns}:resizeMode`, preset?.resizeMode ?? 'none')
+  const [percentage, setPercentage] = useToolState(`${ns}:percentage`, preset?.percentage ?? 50)
+  const [width, setWidth] = useToolState<number | ''>(`${ns}:width`, '')
+  const [height, setHeight] = useToolState<number | ''>(`${ns}:height`, '')
+  const [keepMetadata, setKeepMetadata] = useToolState(`${ns}:keepMetadata`, false)
+  const [palette, setPalette] = useToolState(`${ns}:palette`, preset?.palette ?? false)
 
   // AVIF needs the HEIF module (3.8 MB); switch to a worker that loads it the first time AVIF is picked
   const [heif, setHeif] = useState(format === 'avif')
@@ -261,7 +288,10 @@ function ImageConverter() {
           setInfo(msg.data)
           const current = sourceRef.current
           if (msg.decoded && current) setSource({ ...current, decoded: msg.decoded })
-          if (pickFormat.current) setFormat(msg.data.hasAlpha ? 'png' : 'webp')
+          // A page with a fixed output format (e.g. HEIC to JPG) keeps it; 'same' keeps the input's
+          const fixed = preset?.format && preset.format !== 'same'
+          const same = preset?.format === 'same' && current ? WRITABLE[current.type] : undefined
+          if (pickFormat.current && !fixed) setFormat(same ?? (msg.data.hasAlpha ? 'png' : 'webp'))
           pickFormat.current = false
         } else if (msg.type === 'converted') setResult({ buffer: msg.data, format: msg.format })
       }
@@ -276,7 +306,7 @@ function ImageConverter() {
       worker.terminate()
       workerRef.current = null
     }
-  }, [heif, setFormat, setInfo, setResult, setSource])
+  }, [heif, preset?.format, setFormat, setInfo, setResult, setSource])
 
   const send = useCallback((msg: VipsRequest) => {
     const buffer = msg.buffer.slice(0) // transferred; keep our copy intact
@@ -319,12 +349,13 @@ function ImageConverter() {
             quality,
             resize: resizeMode === 'none' ? undefined : { width: outWidth, height: outHeight },
             keepMetadata,
+            palette: format === 'png' && palette,
           },
         }),
       250,
     )
     return () => clearTimeout(t)
-  }, [source, info, format, quality, resizeMode, outWidth, outHeight, keepMetadata, send, heif])
+  }, [source, info, format, quality, resizeMode, outWidth, outHeight, keepMetadata, palette, send, heif])
 
   const clear = () => {
     requestId.current++
@@ -333,7 +364,7 @@ function ImageConverter() {
     setResult(null)
     setError(null)
     setBusy(false)
-    setResizeMode('none')
+    setResizeMode(preset?.resizeMode ?? 'none')
     setWidth('')
     setHeight('')
   }
@@ -348,7 +379,10 @@ function ImageConverter() {
           className='py-5'
           onFiles={(f) => void handleFile(f)}
           accept='image/*'
-          hint='JPEG, PNG, WebP, GIF, TIFF, AVIF, HEIC (if your browser opens it). Converted on your device; nothing is uploaded.'
+          hint={
+            preset?.hint ??
+            'JPEG, PNG, WebP, GIF, TIFF, AVIF, HEIC (if your browser opens it). Converted on your device; nothing is uploaded.'
+          }
         >
           Drop an image here or click to browse
         </DropZone>
@@ -370,9 +404,17 @@ function ImageConverter() {
             <option value='webp'>WebP</option>
             <option value='jpeg'>JPEG</option>
             <option value='avif'>AVIF</option>
-            <option value='png'>PNG (lossless)</option>
+            <option value='png'>PNG</option>
           </select>
-          {format !== 'png' && (
+          {format === 'png' && (
+            <Checkbox
+              title='Reduce colours'
+              description='Up to 256 colours: a much smaller file, slightly lossy'
+              checked={palette}
+              onChange={(e) => setPalette(e.target.checked)}
+            />
+          )}
+          {(format !== 'png' || palette) && (
             <label className={inlineLabel}>
               Quality
               <input
