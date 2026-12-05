@@ -5,17 +5,20 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { useToolState } from '@/hooks/useToolState'
+import { toolMeta } from '@/lib/seo'
 import type { Tool } from '@/types/tool.types'
 
 export default function WrappedTool({ tool }: { tool: Tool }) {
   const [accepted, setAccepted] = useToolState(`notice:${tool.path}`, false)
   const Icon = tool.icon
   const builtWith = tool.dependencies?.map((d) => d.name).join(', ')
+  const meta = toolMeta(tool)
 
   return (
     <div className='flex min-h-full flex-col'>
-      <title>{`${tool.title} · good.tools`}</title>
-      <meta name='description' content={tool.description} />
+      <title>{meta.title}</title>
+      <meta name='description' content={meta.description} />
+      <link rel='canonical' href={meta.url} />
       <meta name='keywords' content={tool.searchTags.join(',')} />
 
       <div className='flex h-10 shrink-0 items-center gap-2 border-b px-3'>

@@ -9,8 +9,20 @@
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
-    <title>good.tools</title>
-    <meta name="description" content="Free, fast, privacy-focused developer tools that run entirely in your browser." />
+    <!-- page-meta: src/prerender.ts replaces this block in each tool's page (keep in sync with homeMeta in src/lib/seo.ts) -->
+    <title>good.tools · Free tools that run in your browser</title>
+    <meta name="description" content="Free, open-source tools for PDFs, images, media, data and development that run in your browser. Your files never leave your device." />
+    <link rel="canonical" href="https://good.tools/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="good.tools" />
+    <meta property="og:title" content="good.tools · Free tools that run in your browser" />
+    <meta property="og:description" content="Free, open-source tools for PDFs, images, media, data and development that run in your browser. Your files never leave your device." />
+    <meta property="og:url" content="https://good.tools/" />
+    <meta property="og:image" content="https://good.tools/og/home.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /page-meta -->
 
     <!-- Apply the saved theme before first paint (see src/stores/theme.store.ts) -->
     <script>

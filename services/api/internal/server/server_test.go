@@ -236,6 +236,24 @@ func TestWeb(t *testing.T) {
 	if w := get(h, "/api/nope"); w.Code != 404 || message(t, w) != "not found" {
 		t.Errorf("/api/nope: %d", w.Code)
 	}
+
+	// With prerendered pages and a 404.html (the web build writes both)
+	_ = os.WriteFile(filepath.Join(dir, "dns.html"), []byte("<title>DNS</title>"), 0o600)
+	_ = os.WriteFile(filepath.Join(dir, "404.html"), []byte("<title>missing</title>"), 0o600)
+	for p, want := range map[string]string{"/": "app", "/index.html": "app", "/dns": "DNS", "/dns?x=1": "DNS", "/dns.html": "DNS"} {
+		if w := get(h, p); w.Code != 200 || !strings.Contains(w.Body.String(), "<title>"+want+"</title>") {
+			t.Errorf("%s: %d %q", p, w.Code, w.Body)
+		}
+	}
+	for _, p := range []string{"/nope", "/some/deep/route", "/favicon.ico/x"} {
+		if w := get(h, p); w.Code != 404 || !strings.Contains(w.Body.String(), "<title>missing</title>") ||
+			w.Header().Get("Cross-Origin-Embedder-Policy") != "require-corp" {
+			t.Errorf("%s: %d %q %v", p, w.Code, w.Body, w.Header())
+		}
+	}
+	if w := get(h, "/assets/missing.js"); w.Code != 404 || strings.Contains(w.Body.String(), "missing</title>") {
+		t.Errorf("missing asset with 404.html: %d %q", w.Code, w.Body)
+	}
 	if w := get(h, "/api/v1/my-ip"); w.Code != 200 || !strings.Contains(w.Body.String(), `"ip"`) {
 		t.Errorf("/api/v1: %d", w.Code)
 	}

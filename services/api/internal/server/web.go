@@ -2,6 +2,7 @@ package server
 
 import (
 	"encoding/json"
+	"io"
 	"net/http"
 	"path"
 	"strings"
@@ -24,11 +25,44 @@ func (s *Server) configJS() http.Handler {
 	})
 }
 
-// static serves STATIC_DIR with SPA fallback: unknown paths get index.html, except
-// under /assets (a missing hashed asset must 404, not return HTML) and /api.
+// static serves STATIC_DIR. /<page> is served from <page>.html when it exists (the web
+// build writes one per tool); other unknown paths get 404.html with a 404 status, or
+// index.html (SPA fallback) when the build has no 404.html. Never under /assets (a missing
+// hashed asset must 404, not return HTML) or /api.
 func (s *Server) static() http.Handler {
 	root := http.Dir(s.Config.StaticDir)
 	files := http.FileServer(root)
+	isFile := func(name string) bool {
+		f, err := root.Open(name)
+		if err != nil {
+			return false
+		}
+		defer func() { _ = f.Close() }()
+		fi, err := f.Stat()
+		return err == nil && !fi.IsDir()
+	}
+	// serve writes an HTML page with the given status (http.FileServer would redirect /index.html)
+	serve := func(w http.ResponseWriter, r *http.Request, name string, status int) {
+		f, err := root.Open(name)
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		defer func() { _ = f.Close() }()
+		w.Header().Set("Cache-Control", "no-cache")
+		if status != http.StatusOK {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.WriteHeader(status)
+			_, _ = io.Copy(w, f)
+			return
+		}
+		fi, err := f.Stat()
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		http.ServeContent(w, r, name, fi.ModTime(), f)
+	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		p := path.Clean("/" + r.URL.Path)
 		if p == "/api" || strings.HasPrefix(p, "/api/") {
@@ -36,35 +70,24 @@ func (s *Server) static() http.Handler {
 			return
 		}
 		assets := strings.HasPrefix(p, "/assets/")
-		if f, err := root.Open(p); err == nil {
-			fi, err := f.Stat()
-			_ = f.Close()
-			if err == nil && !fi.IsDir() && p != "/index.html" {
-				if assets {
-					w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-				} else {
-					w.Header().Set("Cache-Control", "no-cache")
-				}
-				files.ServeHTTP(w, r)
-				return
+		switch {
+		case p == "/" || p == "/index.html":
+			serve(w, r, "/index.html", http.StatusOK)
+		case isFile(p):
+			if assets {
+				w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+			} else {
+				w.Header().Set("Cache-Control", "no-cache")
 			}
-		}
-		if assets {
+			files.ServeHTTP(w, r)
+		case assets:
 			http.NotFound(w, r)
-			return
+		case path.Ext(p) == "" && isFile(p+".html"):
+			serve(w, r, p+".html", http.StatusOK)
+		case isFile("/404.html"):
+			serve(w, r, "/404.html", http.StatusNotFound)
+		default:
+			serve(w, r, "/index.html", http.StatusOK)
 		}
-		f, err := root.Open("/index.html")
-		if err != nil {
-			http.NotFound(w, r)
-			return
-		}
-		defer func() { _ = f.Close() }()
-		fi, err := f.Stat()
-		if err != nil {
-			http.NotFound(w, r)
-			return
-		}
-		w.Header().Set("Cache-Control", "no-cache")
-		http.ServeContent(w, r, "index.html", fi.ModTime(), f)
 	})
 }

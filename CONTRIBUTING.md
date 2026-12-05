@@ -21,7 +21,7 @@ bun run dev        # http://localhost:3000
 | `bun run format`       | Format, organise imports and apply safe lint fixes (Biome) |
 | `bun run lint`         | Lint only                                              |
 | `bun run --cwd apps/web test:watch` | Vitest in watch mode                         |
-| `bun run build`        | Sitemap, type-check and production build into `dist/`  |
+| `bun run build`        | Sitemap, type-check, production build into `dist/`, then a page and share image per tool |
 | `bun run preview`      | Serve the production build                             |
 
 [Biome](https://biomejs.dev) does linting and formatting in one fast pass; its configuration is in `biome.json`. Install the Biome editor extension and turn on format-on-save, and you'll rarely think about it. If a rule is wrong for a specific line, suppress it with `// biome-ignore <rule>: <reason>`. The reason is required.
@@ -69,7 +69,7 @@ tools/wasmpatch/           # pinned upstream sources + patches for WebAssembly b
    }
    ```
 
-   The route, the sidebar entry, search, the home page listing and `sitemap.xml` all come from this entry.
+   The route, the sidebar entry, search, the home page listing, `sitemap.xml` and the tool's own page (title, description and share image for search engines and link previews) all come from this entry.
 
 3. **Add tests** for any parsing or transformation logic (`*.test.ts(x)` next to the file).
 

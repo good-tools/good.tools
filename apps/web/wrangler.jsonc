@@ -5,7 +5,8 @@
   "compatibility_date": "2026-10-01",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    // /<tool> is served from <tool>.html (src/prerender.ts); other paths get 404.html with a 404 status
+    "not_found_handling": "404-page"
   },
   "routes": [{ "pattern": "good.tools", "custom_domain": true }],
   // Branch previews (.github/workflows/ci.yml) at <alias>-good-tools.<account>.workers.dev;
