@@ -1,10 +1,10 @@
 module github.com/good-tools/good.tools/services/api
 
-go 1.26.8
+go 1.26.11
 
 require (
 	github.com/google/go-containerregistry v0.22.1
-	github.com/klauspost/compress v1.20.1
+	github.com/klauspost/compress v1.20.2
 	github.com/likexian/whois v1.15.7
 	github.com/maxmind/mmdbwriter v1.2.0
 	github.com/miekg/dns v1.1.73
