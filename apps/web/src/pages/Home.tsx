@@ -1,5 +1,7 @@
-import { Link } from 'react-router'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
 import { NavList } from '@/components/shell/Sidebar'
+import { DropZone, handOffFiles, matchesAccept } from '@/components/ui/drop-zone'
 import { isMac, Kbd } from '@/components/ui/kbd'
 import { availableTools } from '@/config/tools.config'
 import { dailyPicks, today } from '@/lib/daily-picks'
@@ -9,6 +11,19 @@ import { useLayoutStore } from '@/stores/useLayoutStore'
 export default function Home() {
   const setPaletteOpen = useLayoutStore((s) => s.setPaletteOpen)
   const picks = dailyPicks(availableTools, today())
+  const navigate = useNavigate()
+  const [file, setFile] = useState<File | null>(null)
+  // "Any file" tools (File Identifier) go last, after the ones made for this kind of file
+  const matches = file
+    ? availableTools
+        .filter((t) => t.accepts && matchesAccept(file, t.accepts))
+        .sort((a, b) => Number(a.accepts === '*') - Number(b.accepts === '*'))
+    : []
+  const openIn = (path: string) => {
+    if (!file) return
+    handOffFiles(path, [file])
+    void navigate(path)
+  }
 
   return (
     <div className='flex min-h-full flex-col'>
@@ -36,6 +51,35 @@ export default function Home() {
           <Kbd>{isMac ? '⌘' : 'Ctrl'}</Kbd>
           <Kbd>K</Kbd>
         </button>
+
+        <section aria-label='Open a file' className='mt-6 w-full max-w-2xl text-left'>
+          <DropZone
+            className='py-3'
+            onFiles={([f]) => f && setFile(f)}
+            hint='It stays on your device; the tool you pick opens it'
+          >
+            {file ? `Open ${file.name} in…` : 'Drop a file to see which tools open it'}
+          </DropZone>
+          {file && (
+            <ul className='mt-2 flex flex-wrap gap-1.5' aria-label={`Tools for ${file.name}`}>
+              {matches.length === 0 && (
+                <li className='text-xs text-muted-foreground'>No tool opens this kind of file yet.</li>
+              )}
+              {matches.map((tool) => (
+                <li key={tool.path}>
+                  <button
+                    type='button'
+                    onClick={() => openIn(tool.path)}
+                    className='flex h-7 items-center gap-1.5 rounded-md border px-2 text-xs hover:bg-accent/60'
+                  >
+                    <tool.icon className='size-3.5 shrink-0' aria-hidden />
+                    {tool.title}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
         <section aria-labelledby='picks' className='mt-8 w-full max-w-2xl'>
           <h2 id='picks' className='text-left text-xs text-muted-foreground'>
