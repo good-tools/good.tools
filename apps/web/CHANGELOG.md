@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.32.0](https://github.com/good-tools/good.tools/compare/web-v1.31.0...web-v1.32.0) (2026-12-05)
+
+
+### Features
+
+* **web:** add Compress Image, Resize Image, HEIC to JPG, WebP to PNG, Image to Text, Split PDF and Rotate PDF ([#94](https://github.com/good-tools/good.tools/issues/94)) ([3a13c38](https://github.com/good-tools/good.tools/commit/3a13c382e60f6f6dffed968bc7c2a60b1e5e04b1))
+* **web:** give every tool its own page, description and share image ([#92](https://github.com/good-tools/good.tools/issues/92)) ([fe0e9c8](https://github.com/good-tools/good.tools/commit/fe0e9c86655be3c8fa69b9882abe9417595f3ab1))
+* **web:** open a dropped file from the home page, and link related tools ([#96](https://github.com/good-tools/good.tools/issues/96)) ([4d6d1f7](https://github.com/good-tools/good.tools/commit/4d6d1f7827dccd93989a27e8aa41c7b5e93c972c))
+
 ## [1.31.0](https://github.com/good-tools/good.tools/compare/web-v1.30.0...web-v1.31.0) (2026-10-08)
 
 
