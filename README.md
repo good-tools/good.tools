@@ -18,10 +18,10 @@ Free, fast, privacy-focused developer tools that run in your browser.
 | **Text**        | Word Counter, Case Converter, Lorem Ipsum Generator, Document Converter (pandoc) |
 | **Security**    | JWT Decoder, Certificate Decoder, Java Object Deserializer, Hash Calculator, Password Generator, CSR & Certificate Toolkit, File Identifier (Magika), Metadata Viewer & Stripper (ExifTool), YARA Rule Tester (YARA-X), Binary Explorer |
 | **Network**     | Packet Dissector (Wireshark), DNS Lookup, WHOIS, What's My IP, IP to Location, HTTP & TLS Inspector, Email Security Checker |
-| **Image**       | Image Converter, Remove Background, Metadata Viewer & Stripper, Color Picker & Converter |
+| **Image**       | Image Converter, Compress Image, Resize Image, HEIC to JPG, WebP to PNG, Image to Text (OCR), Remove Background, Metadata Viewer & Stripper, Color Picker & Converter |
 | **Media**       | Video & Audio Converter (FFmpeg), Speech to Text (Whisper) |
 | **3D & CAD**    | STL Repair, STEP / IGES Viewer (OpenCascade) |
-| **PDF**         | Images to PDF, Merge PDF, Organize PDF, Compress PDF, Edit PDF, Sign PDF, PDF to Images, PDF to Word, Word to PDF, PDF to Text (OCR), Protect / Unlock PDF |
+| **PDF**         | Images to PDF, Merge PDF, Organize PDF, Split PDF, Rotate PDF, Compress PDF, Edit PDF, Sign PDF, PDF to Images, PDF to Word, Word to PDF, PDF to Text (OCR), Protect / Unlock PDF |
 
 ## Development
 
