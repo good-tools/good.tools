@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0](https://github.com/good-tools/good.tools/compare/api-v0.3.0...api-v0.4.0) (2026-12-05)
+
+
+### Features
+
+* **web:** give every tool its own page, description and share image ([#92](https://github.com/good-tools/good.tools/issues/92)) ([fe0e9c8](https://github.com/good-tools/good.tools/commit/fe0e9c86655be3c8fa69b9882abe9417595f3ab1))
+
+
+### Bug Fixes
+
+* **api:** update Go to 1.26.11 and klauspost/compress to 1.20.2 ([#93](https://github.com/good-tools/good.tools/issues/93)) ([b1d4e15](https://github.com/good-tools/good.tools/commit/b1d4e15d8b2e65f877e04e451ed6837349659f1b))
+
 ## [0.3.0](https://github.com/good-tools/good.tools/compare/api-v0.2.0...api-v0.3.0) (2026-10-08)
 
 
