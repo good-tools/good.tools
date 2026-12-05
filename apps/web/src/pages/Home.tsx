@@ -3,6 +3,7 @@ import { NavList } from '@/components/shell/Sidebar'
 import { isMac, Kbd } from '@/components/ui/kbd'
 import { availableTools } from '@/config/tools.config'
 import { dailyPicks, today } from '@/lib/daily-picks'
+import { homeMeta } from '@/lib/seo'
 import { useLayoutStore } from '@/stores/useLayoutStore'
 
 export default function Home() {
@@ -11,14 +12,12 @@ export default function Home() {
 
   return (
     <div className='flex min-h-full flex-col'>
-      <title>good.tools · Developer tools that run in your browser</title>
-      <meta
-        name='description'
-        content='Free, fast, privacy-focused developer tools that run entirely in your browser.'
-      />
+      <title>{homeMeta.title}</title>
+      <meta name='description' content={homeMeta.description} />
+      <link rel='canonical' href={homeMeta.url} />
 
       <div className='flex flex-col items-center px-6 pt-10 pb-4 text-center md:flex-1 md:justify-center md:pb-24'>
-        <h1 className='text-[13px] font-semibold'>Developer tools that run in your browser</h1>
+        <h1 className='text-[13px] font-semibold'>Free tools that run in your browser</h1>
         <p className='mt-1 max-w-sm text-xs text-muted-foreground'>
           {availableTools.length} free tools. Most never send your data anywhere; online ones are marked{' '}
           <span

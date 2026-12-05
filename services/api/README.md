@@ -51,7 +51,8 @@ Web app runtime config, served as `/config.js` when `STATIC_DIR` is set:
 | `GA_TRACKING_ID` | empty | |
 
 The web app gets `Cache-Control: public, max-age=31536000, immutable` for `/assets/*`, `no-cache` for HTML,
-SPA fallback to `index.html`, and COOP/COEP plus the usual security headers. Text responses are gzipped.
+`/<tool>` from the prerendered `<tool>.html`, `404.html` with a 404 status for unknown paths (SPA fallback to
+`index.html` when the build has none), and COOP/COEP plus the usual security headers. Text responses are gzipped.
 
 ## Running locally
 
